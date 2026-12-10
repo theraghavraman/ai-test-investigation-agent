@@ -13,10 +13,10 @@ client → FastAPI → Postgres / Redis → Celery worker → model (read_file /
 
 ## How it stays contained
 
-- **The model only sees approved files.** You upload a ZIP and list the exact files the model may read. Anything else in the archive is rejected, including symlinks and path tricks. The files are hashed when uploaded.
-- **The model has three tools:** `read_file`, `write_test` and `run_tests`. It can add new test files, but it can't edit your code or rewrite earlier tests.
-- **Tests run in a throwaway container.** No network, a read-only filesystem, user 65534, all capabilities dropped, and limits on CPU, memory, PIDs and time.
-- **Reports are split in two.** Test outcomes, logs and file hashes go under `test_evidence`. The model's guesses go under `model_analysis`. Passing tests don't prove the code is correct, and the generated tests can be wrong too.
+- The model only sees approved files. You upload a ZIP and list the exact files the model may read. Anything else in the archive is rejected, including symlinks and path tricks. The files are hashed when uploaded.
+- The model has three tools: `read_file`, `write_test` and `run_tests`. It can add new test files, but it can't edit your code or rewrite earlier tests.
+- Tests run in a throwaway container. No network, a read-only filesystem, user 65534, all capabilities dropped, and limits on CPU, memory, PIDs and time.
+- Reports are split in two. Test outcomes, logs and file hashes go under `test_evidence`. The model's guesses go under `model_analysis`. Passing tests don't prove the code is correct, and the generated tests can be wrong too.
 
 The Docker daemon itself is still privileged. For anything beyond your own laptop, put the runner on a separate machine with rootless Docker. Never mount the host's Docker socket into something public.
 
