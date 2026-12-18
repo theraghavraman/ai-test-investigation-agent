@@ -66,9 +66,11 @@ def render_markdown(report: dict) -> str:
             f"### Run {run['run_number']}", "",
             f"- Exit code: `{run['exit_code']}`; timed out: `{run['timed_out']}`",
             f"- Duration: `{run['duration_seconds']}s`; image: `{run['runner_image']}`",
-            f"- Pytest-reported counts: `{json.dumps(run['counts'])}`", "",
-            "| Test | Outcome | Seconds | Reported detail |", "|---|---|---:|---|",
+            f"- Pytest-reported counts: `{json.dumps(run['counts'])}`",
         ])
+        warnings = run.get("consistency_warnings") or []
+        lines.extend(f"- Consistency warning: {_cell(warning)}" for warning in warnings)
+        lines.extend(["", "| Test | Outcome | Seconds | Reported detail |", "|---|---|---:|---|"])
         for case in run["cases"]:
             lines.append(f"| `{_cell(case['name'])}` | {_cell(case['outcome'])} | {case['seconds']} | {_cell(case['details'])[:300]} |")
         lines.extend(["", "```text", run["pytest_stdout"].replace("```", "` ` `")[:30_000], "```", ""])
